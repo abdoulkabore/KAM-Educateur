@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b35">
+<title>DR K.A.M ÉLEVAGE</title>
+<style>
+:root{--green:#176b35;--green2:#e8f5e9;--orange:#f59a32;--bg:#f4f7f4;--ink:#17231b;--muted:#66736a;--line:#dce5dd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+header h1{margin:0;font-size:25px;letter-spacing:.3px}header p{margin:5px 0 0;color:#e0f0e4;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px 14px 92px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;overflow-x:auto;z-index:8;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav button{border:0;background:transparent;color:#526057;min-width:72px;flex:1;padding:7px 4px;border-radius:12px;font-size:11px;font-weight:650}
+nav button.active{background:var(--green2);color:var(--green)}nav .ico{display:block;font-size:21px;margin-bottom:2px}
+h2{font-size:21px;margin:5px 0 12px}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 5px #193d2010;margin-bottom:11px}
+.stat{font-size:25px;font-weight:800;color:var(--green);margin:5px 0}.muted{color:var(--muted);font-size:13px}
+.species{display:flex;align-items:center;gap:10px}.species .emoji{font-size:30px}.species strong{display:block;font-size:16px}
+button,.btn{cursor:pointer;border:0;border-radius:11px;padding:11px 13px;background:var(--green);color:white;font-weight:700;font-size:14px}
+button.secondary{background:#edf2ee;color:#26362a;border:1px solid var(--line)}button.orange{background:var(--orange);color:#39220b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd7cd;border-radius:10px;padding:11px;background:#fff;font:inherit;color:var(--ink)}textarea{min-height:75px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--green2);color:var(--green);font-size:12px;font-weight:700}
+.item{border-bottom:1px solid var(--line);padding:10px 0}.item:last-child{border:0}.item strong{display:block}.item small{color:var(--muted)}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.empty{padding:20px;text-align:center;color:var(--muted)}
+.danger{color:#b3261e}.good{color:var(--green)}.notice{background:#fff4df;border:1px solid #f5d39c;padding:11px;border-radius:12px;font-size:13px;margin-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}main{padding-top:22px}nav{justify-content:center}nav button{max-width:130px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><h1>DR K.A.M ÉLEVAGE</h1><p>Votre exploitation, suivie simplement et efficacement</p></header>
+<main>
+<section id="accueil">
+ <div class="topline"><h2>Tableau de bord</h2><span class="pill" id="today"></span></div>
+ <div class="grid">
+  <div class="card"><div class="muted">Animaux présents</div><div class="stat" id="total">0</div><small class="muted">Effectif actuel</small></div>
+  <div class="card"><div class="muted">Espèces suivies</div><div class="stat" id="speciesCount">0</div><small class="muted">Catégories renseignées</small></div>
+  <div class="card"><div class="muted">Mortalité cumulée</div><div class="stat danger" id="deathsTotal">0</div><small class="muted">Animaux décédés</small></div>
+  <div class="card"><div class="muted">Dépenses</div><div class="stat" id="expenses">0</div><small class="muted">FCFA enregistrés</small></div>
+  <div class="card"><div class="muted">Recettes</div><div class="stat" id="income">0</div><small class="muted">FCFA enregistrés</small></div>
+ </div>
+ <div class="card"><h3>Mes espèces</h3><div id="speciesCards"></div></div>
+ <div class="card"><h3>Alertes et rappels</h3><div id="alerts" class="muted">Aucune alerte enregistrée.</div></div>
+ <div class="card"><h3>Solde des opérations</h3><div class="stat" id="balance">0 FCFA</div><div class="muted">Recettes moins dépenses saisies.</div></div>
+</section>
+<section id="animaux" class="hidden">
+ <div class="topline"><h2>Gestion des animaux</h2><button onclick="showForm('animalForm')">＋ Ajouter</button></div>
+ <div class="card hidden" id="animalForm"><h3>Nouvelle fiche / mise à jour</h3>
+  <label>Espèce</label><input id="aSpecies" list="speciesList" placeholder="Ex. Poules, Pintades, Lapins"><datalist id="speciesList"><option>Poules</option><option>Pintades</option><option>Chèvres</option><option>Brebis</option><option>Lapins</option><option>Dindons</option><option>Pigeons</option><option>Canards</option><option>Cailles</option></datalist>
+  <div class="row"><div><label>Mâles</label><input id="aMale" type="number" min="0" value="0"></div><div><label>Femelles</label><input id="aFemale" type="number" min="0" value="0"></div></div>
+  <div class="row"><div><label>Jeunes / petits</label><input id="aYoung" type="number" min="0" value="0"></div><div><label>Autres / non sexés</label><input id="aOther" type="number" min="0" value="0"></div></div>
+  <label>Lieu / lot (facultatif)</label><input id="aLot" placeholder="Ex. Poulailler 1, lot de mars">
+  <label>Observations</label><textarea id="aNote" placeholder="Origine, race, âge, remarques..."></textarea>
+  <div class="actions"><button onclick="saveAnimal()">Enregistrer</button><button class="secondary" onclick="hideForm('animalForm')">Annuler</button></div>
+ </div>
+ <div class="card"><label>Rechercher une espèce</label><input id="animalSearch" placeholder="Rechercher..." oninput="renderAnimals()"><div id="animalList"></div></div>
+</section>
+<section id="sante" class="hidden">
+ <div class="topline"><h2>Santé et soins</h2><button onclick="showForm('healthForm')">＋ Saisir</button></div>
+ <div class="card hidden" id="healthForm"><h3>Fiche sanitaire</h3>
+  <label>Espèce / lot concerné</label><input id="hSpecies" list="speciesList" placeholder="Espèce">
+  <div class="row"><div><label>Type</label><select id="hType"><option>Vaccination</option><option>Maladie / symptômes</option><option>Traitement</option><option>Vermifuge</option><option>Prévention</option><option>Visite vétérinaire</option></select></div><div><label>Date</label><input id="hDate" type="date"></div></div>
+  <label>Produit / maladie / soin</label><input id="hName" placeholder="Nom du vaccin, traitement...">
+  <label>Prochaine date de rappel (facultatif)</label><input id="hNext" type="date">
+  <label>Observations</label><textarea id="hNote"></textarea>
+  <div class="actions"><button onclick="saveHealth()">Enregistrer</button><button class="secondary" onclick="hideForm('healthForm')">Annuler</button></div>
+ </div><div class="card"><h3>Historique sanitaire</h3><div id="healthList"></div></div>
+</section>
+<section id="repro" class="hidden">
+ <div class="topline"><h2>Reproduction et production</h2><button onclick="showForm('reproForm')">＋ Saisir</button></div>
+ <div class="card hidden" id="reproForm"><h3>Nouvel événement</h3>
+  <label>Espèce</label><input id="rSpecies" list="speciesList">
+  <div class="row"><div><label>Événement</label><select id="rType"><option>Naissance</option><option>Ponte / collecte d'œufs</option><option>Incubation mise en couveuse</option><option>Éclosion</option><option>Sevrage</option><option>Gestation / saillie</option><option>Mise bas</option></select></div><div><label>Date</label><input id="rDate" type="date"></div></div>
+  <div class="row"><div><label>Quantité</label><input id="rQty" type="number" min="0" value="1"></div><div><label>Réussite / éclosion (%)</label><input id="rRate" type="number" min="0" max="100" placeholder="Facultatif"></div></div>
+  <label>Détails</label><textarea id="rNote"></textarea>
+  <div class="actions"><button onclick="saveRepro()">Enregistrer</button><button class="secondary" onclick="hideForm('reproForm')">Annuler</button></div>
+ </div><div class="card"><h3>Journal de reproduction</h3><div id="reproList"></div></div>
+</section>
+<section id="aliments" class="hidden">
+ <div class="topline"><h2>Alimentation et stocks</h2><button onclick="showForm('feedForm')">＋ Saisir</button></div>
+ <div class="card hidden" id="feedForm"><h3>Entrée ou consommation</h3>
+  <label>Aliment / produit</label><input id="fName" placeholder="Ex. Aliment pondeuse, maïs, son">
+  <div class="row"><div><label>Opération</label><select id="fType"><option>Achat / entrée</option><option>Consommation / sortie</option></select></div><div><label>Date</label><input id="fDate" type="date"></div></div>
+  <div class="row"><div><label>Quantité</label><input id="fQty" type="number" min="0" step="0.1"></div><div><label>Unité</label><select id="fUnit"><option>kg</option><option>sac</option><option>litre</option><option>unité</option></select></div></div>
+  <label>Prix total (FCFA, si achat)</label><input id="fPrice" type="number" min="0">
+  <label>Espèce concernée</label><input id="fSpecies" list="speciesList">
+  <div class="actions"><button onclick="saveFeed()">Enregistrer</button><button class="secondary" onclick="hideForm('feedForm')">Annuler</button></div>
+ </div><div class="card"><h3>Historique des mouvements</h3><div id="feedList"></div></div>
+</section>
+<section id="argent" class="hidden">
+ <div class="topline"><h2>Argent : recettes et dépenses</h2><button onclick="showForm('moneyForm')">＋ Opération</button></div>
+ <div class="grid"><div class="card"><div class="muted">Total recettes</div><div class="stat" id="moneyIncome">0</div></div><div class="card"><div class="muted">Total dépenses</div><div class="stat" id="moneyExpense">0</div></div></div>
+ <div class="card hidden" id="moneyForm"><h3>Nouvelle opération</h3>
+  <div class="row"><div><label>Nature</label><select id="mType"><option>Recette</option><option>Dépense</option></select></div><div><label>Date</label><input id="mDate" type="date"></div></div>
+  <label>Catégorie</label><select id="mCategory"><option>Vente d'animaux</option><option>Vente d'œufs</option><option>Vente de poussins</option><option>Achat d'animaux</option><option>Alimentation</option><option>Santé / vétérinaire</option><option>Matériel</option><option>Transport</option><option>Main-d'œuvre</option><option>Autre</option></select>
+  <label>Description</label><input id="mDesc" placeholder="Ex. Vente de 5 poulets">
+  <label>Montant (FCFA)</label><input id="mAmount" type="number" min="1">
+  <label>Client / fournisseur (facultatif)</label><input id="mPartner">
+  <div class="actions"><button onclick="saveMoney()">Enregistrer</button><button class="secondary" onclick="hideForm('moneyForm')">Annuler</button></div>
+ </div><div class="card"><h3>Journal financier</h3><div id="moneyList"></div></div>
+</section>
+<section id="materiel" class="hidden">
+ <div class="topline"><h2>Matériel et installations</h2><button onclick="showForm('equipmentForm')">＋ Ajouter</button></div>
+ <div class="card hidden" id="equipmentForm"><h3>Fiche matériel</h3>
+  <label>Équipement</label><input id="eName" list="equipmentSuggestions" placeholder="Ex. Couveuse solaire 150 œufs"><datalist id="equipmentSuggestions"><option value="Bâtiment / abri sec et aéré" label="Général — bâtiment et abri"></option>
+   <option value="Pédiluve à l’entrée" label="Général — bâtiment et abri"></option>
+   <option value="Grillage / filet de fermeture" label="Général — bâtiment et abri"></option>
+   <option value="Réserve d’eau propre : bidon" label="Général — bâtiment et abri"></option>
+   <option value="Réserve d’eau propre : fût" label="Général — bâtiment et abri"></option>
+   <option value="Château d’eau" label="Général — bâtiment et abri"></option>
+   <option value="Réserve d’aliment : sac" label="Général — bâtiment et abri"></option>
+   <option value="Réserve d’aliment : fût" label="Général — bâtiment et abri"></option>
+   <option value="Magasin sec de stockage" label="Général — bâtiment et abri"></option>
+   <option value="Lampe torche" label="Général — bâtiment et abri"></option>
+   <option value="Corde" label="Général — bâtiment et abri"></option>
+   <option value="Couteau" label="Général — bâtiment et abri"></option>
+   <option value="Ciseaux" label="Général — bâtiment et abri"></option>
+   <option value="Seau à fumier" label="Général — bâtiment et abri"></option>
+   <option value="Mangeoire adaptée à l’âge" label="Général — alimentation et abreuvement"></option>
+   <option value="Abreuvoir adapté à l’âge" label="Général — alimentation et abreuvement"></option>
+   <option value="Mangeoire 1er âge" label="Général — alimentation et abreuvement"></option>
+   <option value="Mangeoire adulte linéaire" label="Général — alimentation et abreuvement"></option>
+   <option value="Mangeoire adulte à trémie" label="Général — alimentation et abreuvement"></option>
+   <option value="Abreuvoir siphoïde 2 L" label="Général — alimentation et abreuvement"></option>
+   <option value="Abreuvoir siphoïde 10 L" label="Général — alimentation et abreuvement"></option>
+   <option value="Abreuvoir automatique" label="Général — alimentation et abreuvement"></option>
+   <option value="Réservoir d’eau" label="Général — alimentation et abreuvement"></option>
+   <option value="Tuyaux et raccords d’eau" label="Général — alimentation et abreuvement"></option>
+   <option value="Litière : copeaux de bois" label="Général — hygiène et entretien"></option>
+   <option value="Litière : balle de riz" label="Général — hygiène et entretien"></option>
+   <option value="Litière : paille sèche" label="Général — hygiène et entretien"></option>
+   <option value="Balai" label="Général — hygiène et entretien"></option>
+   <option value="Pelle" label="Général — hygiène et entretien"></option>
+   <option value="Brouette" label="Général — hygiène et entretien"></option>
+   <option value="Seau" label="Général — hygiène et entretien"></option>
+   <option value="Bassine" label="Général — hygiène et entretien"></option>
+   <option value="Gants de protection" label="Général — hygiène et entretien"></option>
+   <option value="Bottes" label="Général — hygiène et entretien"></option>
+   <option value="Blouse / tenue de travail" label="Général — hygiène et entretien"></option>
+   <option value="Pulvérisateur de désinfection" label="Général — hygiène et entretien"></option>
+   <option value="Désinfectant : eau de Javel" label="Général — hygiène et entretien"></option>
+   <option value="Désinfectant : Virkon" label="Général — hygiène et entretien"></option>
+   <option value="Désinfectant : grésil" label="Général — hygiène et entretien"></option>
+   <option value="Caisse / carton d’isolement des malades" label="Général — hygiène et entretien"></option>
+   <option value="Cahier / registre d’élevage" label="Général — hygiène et entretien"></option>
+   <option value="Stylo" label="Général — hygiène et entretien"></option>
+   <option value="Balance pour animaux" label="Général — hygiène et entretien"></option>
+   <option value="Kit de secours vétérinaire" label="Général — santé et secours (inventaire)"></option>
+   <option value="Vitamine C" label="Général — santé et secours (inventaire)"></option>
+   <option value="Antibiotique (stock à suivre)" label="Général — santé et secours (inventaire)"></option>
+   <option value="Anticoccidien (stock à suivre)" label="Général — santé et secours (inventaire)"></option>
+   <option value="Antiparasitaire (stock à suivre)" label="Général — santé et secours (inventaire)"></option>
+   <option value="Désinfectant pour plaie" label="Général — santé et secours (inventaire)"></option>
+   <option value="Seringue" label="Général — santé et secours (inventaire)"></option>
+   <option value="Charbon végétal" label="Général — santé et secours (inventaire)"></option>
+   <option value="Poussinière" label="Poulet — chair et pondeuse"></option>
+   <option value="Éleveuse infrarouge 250 W" label="Poulet — chair et pondeuse"></option>
+   <option value="Éleveuse à gaz" label="Poulet — chair et pondeuse"></option>
+   <option value="Éleveuse à charbon" label="Poulet — chair et pondeuse"></option>
+   <option value="Cercle de démarrage en carton" label="Poulet — chair et pondeuse"></option>
+   <option value="Cercle de démarrage en isorel" label="Poulet — chair et pondeuse"></option>
+   <option value="Mangeoire plateau rouge 1er âge" label="Poulet — chair et pondeuse"></option>
+   <option value="Mangeoire linéaire adulte" label="Poulet — chair et pondeuse"></option>
+   <option value="Mangeoire trémie adulte" label="Poulet — chair et pondeuse"></option>
+   <option value="Abreuvoir siphoïde 1er âge 2 L" label="Poulet — chair et pondeuse"></option>
+   <option value="Abreuvoir siphoïde adulte 10 L" label="Poulet — chair et pondeuse"></option>
+   <option value="Abreuvoir automatique" label="Poulet — chair et pondeuse"></option>
+   <option value="Perchoirs" label="Poulet — chair et pondeuse"></option>
+   <option value="Pondoir (1 pour 5 poules)" label="Poulet — chair et pondeuse"></option>
+   <option value="Paille pour pondoir" label="Poulet — chair et pondeuse"></option>
+   <option value="Litière épaisse en copeaux de bois" label="Poulet — chair et pondeuse"></option>
+   <option value="Couveuse / incubateur pour œufs de poule" label="Poulet — chair et pondeuse"></option>
+   <option value="Éclosoir pour œufs de poule" label="Poulet — chair et pondeuse"></option>
+   <option value="Alvéoles à œufs 30 places" label="Poulet — chair et pondeuse"></option>
+   <option value="Alvéoles à œufs 33 places" label="Poulet — chair et pondeuse"></option>
+   <option value="Alvéoles à œufs 88 places" label="Poulet — chair et pondeuse"></option>
+   <option value="Mire-œufs / lampe à mirer" label="Poulet — chair et pondeuse"></option>
+   <option value="Bac à eau pour humidité de couveuse" label="Poulet — chair et pondeuse"></option>
+   <option value="Thermostat XH-W3001" label="Poulet — chair et pondeuse"></option>
+   <option value="Thermostat STC-1000" label="Poulet — chair et pondeuse"></option>
+   <option value="Ventilateur de couveuse" label="Poulet — chair et pondeuse"></option>
+   <option value="Résistance chauffante de couveuse" label="Poulet — chair et pondeuse"></option>
+   <option value="Caisse de ponte" label="Poulet — chair et pondeuse"></option>
+   <option value="Gant de ramassage des œufs" label="Poulet — chair et pondeuse"></option>
+   <option value="Plateau à œufs / casier à œufs" label="Poulet — chair et pondeuse"></option>
+   <option value="Poussinière très chaude pour pintadeaux" label="Pintade"></option>
+   <option value="Éleveuse puissante" label="Pintade"></option>
+   <option value="Thermomètre" label="Pintade"></option>
+   <option value="Mangeoire 1er âge pintade" label="Pintade"></option>
+   <option value="Mangeoire adulte pintade" label="Pintade"></option>
+   <option value="Abreuvoir 1er âge pintade" label="Pintade"></option>
+   <option value="Abreuvoir adulte pintade" label="Pintade"></option>
+   <option value="Perchoirs hauts" label="Pintade"></option>
+   <option value="Pondoir caché / coin sombre" label="Pintade"></option>
+   <option value="Grillage fin" label="Pintade"></option>
+   <option value="Filet / grillage haut (2 m minimum)" label="Pintade"></option>
+   <option value="Fermeture supérieure anti-évasion" label="Pintade"></option>
+   <option value="Couveuse / incubateur pour œufs de pintade" label="Pintade"></option>
+   <option value="Éclosoir pour pintade" label="Pintade"></option>
+   <option value="Alvéoles pour œufs de pintade" label="Pintade"></option>
+   <option value="Litière en copeaux de bois" label="Pintade"></option>
+   <option value="Caisse de transport fermée" label="Pintade"></option>
+   <option value="Clapier / cage individuelle (60 × 50 × 40 cm minimum)" label="Lapin"></option>
+   <option value="Fond grillagé pour cage à lapin" label="Lapin"></option>
+   <option value="Mangeoire à trémie anti-gaspillage" label="Lapin"></option>
+   <option value="Mangeoire en tôle" label="Lapin"></option>
+   <option value="Mangeoire en céramique" label="Lapin"></option>
+   <option value="Abreuvoir à tétine" label="Lapin"></option>
+   <option value="Biberon pour lapin" label="Lapin"></option>
+   <option value="Abreuvoir automatique pour lapin" label="Lapin"></option>
+   <option value="Boîte à nid de mise bas" label="Lapin"></option>
+   <option value="Paille sèche pour nid" label="Lapin"></option>
+   <option value="Râtelier à fourrage" label="Lapin"></option>
+   <option value="Boîte à foin" label="Lapin"></option>
+   <option value="Litière pour lapin" label="Lapin"></option>
+   <option value="Brosse à poils" label="Lapin"></option>
+   <option value="Coupe-ongles pour lapin" label="Lapin"></option>
+   <option value="Balance pour lapin" label="Lapin"></option>
+   <option value="Cage de transport pour lapin" label="Lapin"></option>
+   <option value="Cage d’isolement pour lapin malade" label="Lapin"></option>
+   <option value="Grillage fin anti-rats" label="Lapin"></option>
+   <option value="Seau de nettoyage" label="Lapin"></option>
+   <option value="Désinfectant pour clapier" label="Lapin"></option>
+   <option value="Bergerie / enclos" label="Mouton et chèvre"></option>
+   <option value="Parc extérieur" label="Mouton et chèvre"></option>
+   <option value="Mangeoire longue (40 cm par animal)" label="Mouton et chèvre"></option>
+   <option value="Râtelier à foin / herbe" label="Mouton et chèvre"></option>
+   <option value="Grand abreuvoir" label="Mouton et chèvre"></option>
+   <option value="Bassine d’abreuvement" label="Mouton et chèvre"></option>
+   <option value="Abreuvoir automatique" label="Mouton et chèvre"></option>
+   <option value="Pierre à lécher / bloc minéral / sel" label="Mouton et chèvre"></option>
+   <option value="Corde / laisse / attache" label="Mouton et chèvre"></option>
+   <option value="Piquets d’attache au pâturage" label="Mouton et chèvre"></option>
+   <option value="Ciseaux de tonte" label="Mouton et chèvre"></option>
+   <option value="Tondeuse pour mouton" label="Mouton et chèvre"></option>
+   <option value="Brosse pour petits ruminants" label="Mouton et chèvre"></option>
+   <option value="Biberon pour agneau / chevreau orphelin" label="Mouton et chèvre"></option>
+   <option value="Seau de traite" label="Mouton et chèvre"></option>
+   <option value="Gants de traite" label="Mouton et chèvre"></option>
+   <option value="Produit contre tiques et puces" label="Mouton et chèvre"></option>
+   <option value="Pince pour boucles d’identification" label="Mouton et chèvre"></option>
+   <option value="Boucles d’identification" label="Mouton et chèvre"></option>
+   <option value="Trousse de soins : pince" label="Mouton et chèvre"></option>
+   <option value="Trousse de soins : fil" label="Mouton et chèvre"></option>
+   <option value="Trousse de soins : ciseaux" label="Mouton et chèvre"></option>
+   <option value="Trousse de soins : désinfectant pour plaie" label="Mouton et chèvre"></option>
+   <option value="Trousse de soins : antibiotique" label="Mouton et chèvre"></option>
+   <option value="Balance / bascule pour petits ruminants" label="Mouton et chèvre"></option>
+   <option value="Brouette à fumier" label="Mouton et chèvre"></option>
+   <option value="Pelle à fumier" label="Mouton et chèvre"></option>
+   <option value="Parc de contention" label="Mouton et chèvre"></option>
+   <option value="Couloir de vaccination et de tri" label="Mouton et chèvre"></option>
+   <option value="Cage à cailles / batterie à cailles" label="Caille"></option>
+   <option value="Mangeoire petite anti-gaspillage" label="Caille"></option>
+   <option value="Éleveuse pour cailleteaux" label="Caille"></option>
+   <option value="Thermomètre pour caille" label="Caille"></option>
+   <option value="Abreuvoir à tétine pour caille" label="Caille"></option>
+   <option value="Abreuvoir très peu profond pour cailleteaux" label="Caille"></option>
+   <option value="Couveuse / incubateur pour œufs de caille" label="Caille"></option>
+   <option value="Éclosoir pour cailles" label="Caille"></option>
+   <option value="Alvéoles à petits trous pour œufs de caille" label="Caille"></option>
+   <option value="Pondoir / bac à sable" label="Caille"></option>
+   <option value="Sable et paille pour pondoir" label="Caille"></option>
+   <option value="Litière en copeaux fins" label="Caille"></option>
+   <option value="Litière papier" label="Caille"></option>
+   <option value="Plateau à fientes sous cage" label="Caille"></option>
+   <option value="Mire-œufs pour caille" label="Caille"></option>
+   <option value="Petite caisse de transport" label="Caille"></option>
+   <option value="Lampe d’éclairage pour ponte" label="Caille"></option>
+   <option value="Grande poussinière pour dindonneaux" label="Dindon"></option>
+   <option value="Éleveuse puissante pour dindonneaux" label="Dindon"></option>
+   <option value="Thermomètre pour dindon" label="Dindon"></option>
+   <option value="Mangeoire large 1er âge" label="Dindon"></option>
+   <option value="Mangeoire large adulte" label="Dindon"></option>
+   <option value="Abreuvoir grand 1er âge" label="Dindon"></option>
+   <option value="Abreuvoir grand adulte" label="Dindon"></option>
+   <option value="Perchoirs solides en bois dur" label="Dindon"></option>
+   <option value="Grand pondoir pour dindonne" label="Dindon"></option>
+   <option value="Abri haut et ventilé" label="Dindon"></option>
+   <option value="Grand parcours / enclos" label="Dindon"></option>
+   <option value="Litière épaisse en copeaux" label="Dindon"></option>
+   <option value="Couveuse / incubateur pour œufs de dindon" label="Dindon"></option>
+   <option value="Éclosoir pour dindon" label="Dindon"></option>
+   <option value="Alvéoles à grands trous pour œufs de dindon" label="Dindon"></option>
+   <option value="Grande caisse de transport solide" label="Dindon"></option>
+   <option value="Grillage haut et solide" label="Dindon"></option>
+   <option value="Bâtiment / abri sec et aéré pour canards" label="Canard"></option>
+   <option value="Poussinière pour canetons" label="Canard"></option>
+   <option value="Éleveuse infrarouge 250 W pour canetons" label="Canard"></option>
+   <option value="Éleveuse à gaz pour canetons" label="Canard"></option>
+   <option value="Éleveuse à charbon pour canetons" label="Canard"></option>
+   <option value="Cercle de démarrage en carton" label="Canard"></option>
+   <option value="Cercle de démarrage en isorel" label="Canard"></option>
+   <option value="Thermomètre pour canards" label="Canard"></option>
+   <option value="Mangeoire plateau rouge 1er âge" label="Canard"></option>
+   <option value="Mangeoire linéaire adulte large" label="Canard"></option>
+   <option value="Mangeoire trémie adulte large" label="Canard"></option>
+   <option value="Abreuvoir siphoïde peu profond 1er âge" label="Canard"></option>
+   <option value="Grand abreuvoir adulte" label="Canard"></option>
+   <option value="Bassine / bac d’eau pour baignade" label="Canard"></option>
+   <option value="Litière épaisse : paille sèche" label="Canard"></option>
+   <option value="Litière épaisse : copeaux de bois" label="Canard"></option>
+   <option value="Litière : balle de riz" label="Canard"></option>
+   <option value="Pondoir (1 pour 4 canes)" label="Canard"></option>
+   <option value="Paille pour pondoir" label="Canard"></option>
+   <option value="Couveuse / incubateur pour œufs de canard" label="Canard"></option>
+   <option value="Éclosoir pour canard" label="Canard"></option>
+   <option value="Alvéoles à grands trous pour œufs de canard" label="Canard"></option>
+   <option value="Mire-œufs / lampe à mirer pour canard" label="Canard"></option>
+   <option value="Parcours / enclos avec herbe" label="Canard"></option>
+   <option value="Grillage / filet de protection" label="Canard"></option>
+   <option value="Grande caisse de transport aérée" label="Canard"></option>
+   <option value="Seau de nettoyage pour canards" label="Canard"></option>
+   <option value="Balai pour canarderie" label="Canard"></option>
+   <option value="Pelle pour canarderie" label="Canard"></option>
+   <option value="Désinfectant : eau de Javel (canarderie)" label="Canard"></option>
+   <option value="Désinfectant : Virkon (canarderie)" label="Canard"></option>
+   <option value="Pédiluve à l’entrée du bâtiment" label="Canard"></option>
+   <option value="Balance pour canards" label="Canard"></option>
+   <option value="Kit de secours pour canards" label="Canard"></option>
+   <option value="Cahier / registre d’élevage" label="Canard"></option></datalist>
+  <div class="row"><div><label>Quantité</label><input id="eQty" type="number" min="1" value="1"></div><div><label>État</label><select id="eState"><option>Bon état</option><option>À entretenir</option><option>En panne</option></select></div></div>
+  <label>Date d'achat / installation</label><input id="eDate" type="date"><label>Observations</label><textarea id="eNote"></textarea>
+  <div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="hideForm('equipmentForm')">Annuler</button></div>
+ </div>
+<div class="card"><h3>Catalogue complet du matériel</h3><p class="muted">Choisis une catégorie, puis touche un matériel pour le reprendre dans la fiche d’inventaire.</p>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Général — bâtiment et abri</strong> (14)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Bâtiment / abri sec et aéré')">Bâtiment / abri sec et aéré</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pédiluve à l’entrée')">Pédiluve à l’entrée</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grillage / filet de fermeture')">Grillage / filet de fermeture</button>
+<button type="button" class="secondary" onclick="pickEquipment('Réserve d’eau propre : bidon')">Réserve d’eau propre : bidon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Réserve d’eau propre : fût')">Réserve d’eau propre : fût</button>
+<button type="button" class="secondary" onclick="pickEquipment('Château d’eau')">Château d’eau</button>
+<button type="button" class="secondary" onclick="pickEquipment('Réserve d’aliment : sac')">Réserve d’aliment : sac</button>
+<button type="button" class="secondary" onclick="pickEquipment('Réserve d’aliment : fût')">Réserve d’aliment : fût</button>
+<button type="button" class="secondary" onclick="pickEquipment('Magasin sec de stockage')">Magasin sec de stockage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Lampe torche')">Lampe torche</button>
+<button type="button" class="secondary" onclick="pickEquipment('Corde')">Corde</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couteau')">Couteau</button>
+<button type="button" class="secondary" onclick="pickEquipment('Ciseaux')">Ciseaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Seau à fumier')">Seau à fumier</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Général — alimentation et abreuvement</strong> (10)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire adaptée à l’âge')">Mangeoire adaptée à l’âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir adapté à l’âge')">Abreuvoir adapté à l’âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire 1er âge')">Mangeoire 1er âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire adulte linéaire')">Mangeoire adulte linéaire</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire adulte à trémie')">Mangeoire adulte à trémie</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir siphoïde 2 L')">Abreuvoir siphoïde 2 L</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir siphoïde 10 L')">Abreuvoir siphoïde 10 L</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir automatique')">Abreuvoir automatique</button>
+<button type="button" class="secondary" onclick="pickEquipment('Réservoir d’eau')">Réservoir d’eau</button>
+<button type="button" class="secondary" onclick="pickEquipment('Tuyaux et raccords d’eau')">Tuyaux et raccords d’eau</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Général — hygiène et entretien</strong> (19)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Litière : copeaux de bois')">Litière : copeaux de bois</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière : balle de riz')">Litière : balle de riz</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière : paille sèche')">Litière : paille sèche</button>
+<button type="button" class="secondary" onclick="pickEquipment('Balai')">Balai</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pelle')">Pelle</button>
+<button type="button" class="secondary" onclick="pickEquipment('Brouette')">Brouette</button>
+<button type="button" class="secondary" onclick="pickEquipment('Seau')">Seau</button>
+<button type="button" class="secondary" onclick="pickEquipment('Bassine')">Bassine</button>
+<button type="button" class="secondary" onclick="pickEquipment('Gants de protection')">Gants de protection</button>
+<button type="button" class="secondary" onclick="pickEquipment('Bottes')">Bottes</button>
+<button type="button" class="secondary" onclick="pickEquipment('Blouse / tenue de travail')">Blouse / tenue de travail</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pulvérisateur de désinfection')">Pulvérisateur de désinfection</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant : eau de Javel')">Désinfectant : eau de Javel</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant : Virkon')">Désinfectant : Virkon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant : grésil')">Désinfectant : grésil</button>
+<button type="button" class="secondary" onclick="pickEquipment('Caisse / carton d’isolement des malades')">Caisse / carton d’isolement des malades</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cahier / registre d’élevage')">Cahier / registre d’élevage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Stylo')">Stylo</button>
+<button type="button" class="secondary" onclick="pickEquipment('Balance pour animaux')">Balance pour animaux</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Général — santé et secours (inventaire)</strong> (8)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Kit de secours vétérinaire')">Kit de secours vétérinaire</button>
+<button type="button" class="secondary" onclick="pickEquipment('Vitamine C')">Vitamine C</button>
+<button type="button" class="secondary" onclick="pickEquipment('Antibiotique (stock à suivre)')">Antibiotique (stock à suivre)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Anticoccidien (stock à suivre)')">Anticoccidien (stock à suivre)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Antiparasitaire (stock à suivre)')">Antiparasitaire (stock à suivre)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant pour plaie')">Désinfectant pour plaie</button>
+<button type="button" class="secondary" onclick="pickEquipment('Seringue')">Seringue</button>
+<button type="button" class="secondary" onclick="pickEquipment('Charbon végétal')">Charbon végétal</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Poulet — chair et pondeuse</strong> (30)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Poussinière')">Poussinière</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse infrarouge 250 W')">Éleveuse infrarouge 250 W</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse à gaz')">Éleveuse à gaz</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse à charbon')">Éleveuse à charbon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cercle de démarrage en carton')">Cercle de démarrage en carton</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cercle de démarrage en isorel')">Cercle de démarrage en isorel</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire plateau rouge 1er âge')">Mangeoire plateau rouge 1er âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire linéaire adulte')">Mangeoire linéaire adulte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire trémie adulte')">Mangeoire trémie adulte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir siphoïde 1er âge 2 L')">Abreuvoir siphoïde 1er âge 2 L</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir siphoïde adulte 10 L')">Abreuvoir siphoïde adulte 10 L</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir automatique')">Abreuvoir automatique</button>
+<button type="button" class="secondary" onclick="pickEquipment('Perchoirs')">Perchoirs</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pondoir (1 pour 5 poules)')">Pondoir (1 pour 5 poules)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Paille pour pondoir')">Paille pour pondoir</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière épaisse en copeaux de bois')">Litière épaisse en copeaux de bois</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couveuse / incubateur pour œufs de poule')">Couveuse / incubateur pour œufs de poule</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éclosoir pour œufs de poule')">Éclosoir pour œufs de poule</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles à œufs 30 places')">Alvéoles à œufs 30 places</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles à œufs 33 places')">Alvéoles à œufs 33 places</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles à œufs 88 places')">Alvéoles à œufs 88 places</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mire-œufs / lampe à mirer')">Mire-œufs / lampe à mirer</button>
+<button type="button" class="secondary" onclick="pickEquipment('Bac à eau pour humidité de couveuse')">Bac à eau pour humidité de couveuse</button>
+<button type="button" class="secondary" onclick="pickEquipment('Thermostat XH-W3001')">Thermostat XH-W3001</button>
+<button type="button" class="secondary" onclick="pickEquipment('Thermostat STC-1000')">Thermostat STC-1000</button>
+<button type="button" class="secondary" onclick="pickEquipment('Ventilateur de couveuse')">Ventilateur de couveuse</button>
+<button type="button" class="secondary" onclick="pickEquipment('Résistance chauffante de couveuse')">Résistance chauffante de couveuse</button>
+<button type="button" class="secondary" onclick="pickEquipment('Caisse de ponte')">Caisse de ponte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Gant de ramassage des œufs')">Gant de ramassage des œufs</button>
+<button type="button" class="secondary" onclick="pickEquipment('Plateau à œufs / casier à œufs')">Plateau à œufs / casier à œufs</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Pintade</strong> (17)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Poussinière très chaude pour pintadeaux')">Poussinière très chaude pour pintadeaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse puissante')">Éleveuse puissante</button>
+<button type="button" class="secondary" onclick="pickEquipment('Thermomètre')">Thermomètre</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire 1er âge pintade')">Mangeoire 1er âge pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire adulte pintade')">Mangeoire adulte pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir 1er âge pintade')">Abreuvoir 1er âge pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir adulte pintade')">Abreuvoir adulte pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Perchoirs hauts')">Perchoirs hauts</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pondoir caché / coin sombre')">Pondoir caché / coin sombre</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grillage fin')">Grillage fin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Filet / grillage haut (2 m minimum)')">Filet / grillage haut (2 m minimum)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Fermeture supérieure anti-évasion')">Fermeture supérieure anti-évasion</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couveuse / incubateur pour œufs de pintade')">Couveuse / incubateur pour œufs de pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éclosoir pour pintade')">Éclosoir pour pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles pour œufs de pintade')">Alvéoles pour œufs de pintade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière en copeaux de bois')">Litière en copeaux de bois</button>
+<button type="button" class="secondary" onclick="pickEquipment('Caisse de transport fermée')">Caisse de transport fermée</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Lapin</strong> (21)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Clapier / cage individuelle (60 × 50 × 40 cm minimum)')">Clapier / cage individuelle (60 × 50 × 40 cm minimum)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Fond grillagé pour cage à lapin')">Fond grillagé pour cage à lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire à trémie anti-gaspillage')">Mangeoire à trémie anti-gaspillage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire en tôle')">Mangeoire en tôle</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire en céramique')">Mangeoire en céramique</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir à tétine')">Abreuvoir à tétine</button>
+<button type="button" class="secondary" onclick="pickEquipment('Biberon pour lapin')">Biberon pour lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir automatique pour lapin')">Abreuvoir automatique pour lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Boîte à nid de mise bas')">Boîte à nid de mise bas</button>
+<button type="button" class="secondary" onclick="pickEquipment('Paille sèche pour nid')">Paille sèche pour nid</button>
+<button type="button" class="secondary" onclick="pickEquipment('Râtelier à fourrage')">Râtelier à fourrage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Boîte à foin')">Boîte à foin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière pour lapin')">Litière pour lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Brosse à poils')">Brosse à poils</button>
+<button type="button" class="secondary" onclick="pickEquipment('Coupe-ongles pour lapin')">Coupe-ongles pour lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Balance pour lapin')">Balance pour lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cage de transport pour lapin')">Cage de transport pour lapin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cage d’isolement pour lapin malade')">Cage d’isolement pour lapin malade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grillage fin anti-rats')">Grillage fin anti-rats</button>
+<button type="button" class="secondary" onclick="pickEquipment('Seau de nettoyage')">Seau de nettoyage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant pour clapier')">Désinfectant pour clapier</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Mouton et chèvre</strong> (29)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Bergerie / enclos')">Bergerie / enclos</button>
+<button type="button" class="secondary" onclick="pickEquipment('Parc extérieur')">Parc extérieur</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire longue (40 cm par animal)')">Mangeoire longue (40 cm par animal)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Râtelier à foin / herbe')">Râtelier à foin / herbe</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grand abreuvoir')">Grand abreuvoir</button>
+<button type="button" class="secondary" onclick="pickEquipment('Bassine d’abreuvement')">Bassine d’abreuvement</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir automatique')">Abreuvoir automatique</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pierre à lécher / bloc minéral / sel')">Pierre à lécher / bloc minéral / sel</button>
+<button type="button" class="secondary" onclick="pickEquipment('Corde / laisse / attache')">Corde / laisse / attache</button>
+<button type="button" class="secondary" onclick="pickEquipment('Piquets d’attache au pâturage')">Piquets d’attache au pâturage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Ciseaux de tonte')">Ciseaux de tonte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Tondeuse pour mouton')">Tondeuse pour mouton</button>
+<button type="button" class="secondary" onclick="pickEquipment('Brosse pour petits ruminants')">Brosse pour petits ruminants</button>
+<button type="button" class="secondary" onclick="pickEquipment('Biberon pour agneau / chevreau orphelin')">Biberon pour agneau / chevreau orphelin</button>
+<button type="button" class="secondary" onclick="pickEquipment('Seau de traite')">Seau de traite</button>
+<button type="button" class="secondary" onclick="pickEquipment('Gants de traite')">Gants de traite</button>
+<button type="button" class="secondary" onclick="pickEquipment('Produit contre tiques et puces')">Produit contre tiques et puces</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pince pour boucles d’identification')">Pince pour boucles d’identification</button>
+<button type="button" class="secondary" onclick="pickEquipment('Boucles d’identification')">Boucles d’identification</button>
+<button type="button" class="secondary" onclick="pickEquipment('Trousse de soins : pince')">Trousse de soins : pince</button>
+<button type="button" class="secondary" onclick="pickEquipment('Trousse de soins : fil')">Trousse de soins : fil</button>
+<button type="button" class="secondary" onclick="pickEquipment('Trousse de soins : ciseaux')">Trousse de soins : ciseaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Trousse de soins : désinfectant pour plaie')">Trousse de soins : désinfectant pour plaie</button>
+<button type="button" class="secondary" onclick="pickEquipment('Trousse de soins : antibiotique')">Trousse de soins : antibiotique</button>
+<button type="button" class="secondary" onclick="pickEquipment('Balance / bascule pour petits ruminants')">Balance / bascule pour petits ruminants</button>
+<button type="button" class="secondary" onclick="pickEquipment('Brouette à fumier')">Brouette à fumier</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pelle à fumier')">Pelle à fumier</button>
+<button type="button" class="secondary" onclick="pickEquipment('Parc de contention')">Parc de contention</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couloir de vaccination et de tri')">Couloir de vaccination et de tri</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Caille</strong> (17)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Cage à cailles / batterie à cailles')">Cage à cailles / batterie à cailles</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire petite anti-gaspillage')">Mangeoire petite anti-gaspillage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse pour cailleteaux')">Éleveuse pour cailleteaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Thermomètre pour caille')">Thermomètre pour caille</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir à tétine pour caille')">Abreuvoir à tétine pour caille</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir très peu profond pour cailleteaux')">Abreuvoir très peu profond pour cailleteaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couveuse / incubateur pour œufs de caille')">Couveuse / incubateur pour œufs de caille</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éclosoir pour cailles')">Éclosoir pour cailles</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles à petits trous pour œufs de caille')">Alvéoles à petits trous pour œufs de caille</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pondoir / bac à sable')">Pondoir / bac à sable</button>
+<button type="button" class="secondary" onclick="pickEquipment('Sable et paille pour pondoir')">Sable et paille pour pondoir</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière en copeaux fins')">Litière en copeaux fins</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière papier')">Litière papier</button>
+<button type="button" class="secondary" onclick="pickEquipment('Plateau à fientes sous cage')">Plateau à fientes sous cage</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mire-œufs pour caille')">Mire-œufs pour caille</button>
+<button type="button" class="secondary" onclick="pickEquipment('Petite caisse de transport')">Petite caisse de transport</button>
+<button type="button" class="secondary" onclick="pickEquipment('Lampe d’éclairage pour ponte')">Lampe d’éclairage pour ponte</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Dindon</strong> (17)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Grande poussinière pour dindonneaux')">Grande poussinière pour dindonneaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse puissante pour dindonneaux')">Éleveuse puissante pour dindonneaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Thermomètre pour dindon')">Thermomètre pour dindon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire large 1er âge')">Mangeoire large 1er âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire large adulte')">Mangeoire large adulte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir grand 1er âge')">Abreuvoir grand 1er âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir grand adulte')">Abreuvoir grand adulte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Perchoirs solides en bois dur')">Perchoirs solides en bois dur</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grand pondoir pour dindonne')">Grand pondoir pour dindonne</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abri haut et ventilé')">Abri haut et ventilé</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grand parcours / enclos')">Grand parcours / enclos</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière épaisse en copeaux')">Litière épaisse en copeaux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couveuse / incubateur pour œufs de dindon')">Couveuse / incubateur pour œufs de dindon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éclosoir pour dindon')">Éclosoir pour dindon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles à grands trous pour œufs de dindon')">Alvéoles à grands trous pour œufs de dindon</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grande caisse de transport solide')">Grande caisse de transport solide</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grillage haut et solide')">Grillage haut et solide</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Canard</strong> (35)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Bâtiment / abri sec et aéré pour canards')">Bâtiment / abri sec et aéré pour canards</button>
+<button type="button" class="secondary" onclick="pickEquipment('Poussinière pour canetons')">Poussinière pour canetons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse infrarouge 250 W pour canetons')">Éleveuse infrarouge 250 W pour canetons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse à gaz pour canetons')">Éleveuse à gaz pour canetons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éleveuse à charbon pour canetons')">Éleveuse à charbon pour canetons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cercle de démarrage en carton')">Cercle de démarrage en carton</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cercle de démarrage en isorel')">Cercle de démarrage en isorel</button>
+<button type="button" class="secondary" onclick="pickEquipment('Thermomètre pour canards')">Thermomètre pour canards</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire plateau rouge 1er âge')">Mangeoire plateau rouge 1er âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire linéaire adulte large')">Mangeoire linéaire adulte large</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire trémie adulte large')">Mangeoire trémie adulte large</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir siphoïde peu profond 1er âge')">Abreuvoir siphoïde peu profond 1er âge</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grand abreuvoir adulte')">Grand abreuvoir adulte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Bassine / bac d’eau pour baignade')">Bassine / bac d’eau pour baignade</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière épaisse : paille sèche')">Litière épaisse : paille sèche</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière épaisse : copeaux de bois')">Litière épaisse : copeaux de bois</button>
+<button type="button" class="secondary" onclick="pickEquipment('Litière : balle de riz')">Litière : balle de riz</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pondoir (1 pour 4 canes)')">Pondoir (1 pour 4 canes)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Paille pour pondoir')">Paille pour pondoir</button>
+<button type="button" class="secondary" onclick="pickEquipment('Couveuse / incubateur pour œufs de canard')">Couveuse / incubateur pour œufs de canard</button>
+<button type="button" class="secondary" onclick="pickEquipment('Éclosoir pour canard')">Éclosoir pour canard</button>
+<button type="button" class="secondary" onclick="pickEquipment('Alvéoles à grands trous pour œufs de canard')">Alvéoles à grands trous pour œufs de canard</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mire-œufs / lampe à mirer pour canard')">Mire-œufs / lampe à mirer pour canard</button>
+<button type="button" class="secondary" onclick="pickEquipment('Parcours / enclos avec herbe')">Parcours / enclos avec herbe</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grillage / filet de protection')">Grillage / filet de protection</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grande caisse de transport aérée')">Grande caisse de transport aérée</button>
+<button type="button" class="secondary" onclick="pickEquipment('Seau de nettoyage pour canards')">Seau de nettoyage pour canards</button>
+<button type="button" class="secondary" onclick="pickEquipment('Balai pour canarderie')">Balai pour canarderie</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pelle pour canarderie')">Pelle pour canarderie</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant : eau de Javel (canarderie)')">Désinfectant : eau de Javel (canarderie)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Désinfectant : Virkon (canarderie)')">Désinfectant : Virkon (canarderie)</button>
+<button type="button" class="secondary" onclick="pickEquipment('Pédiluve à l’entrée du bâtiment')">Pédiluve à l’entrée du bâtiment</button>
+<button type="button" class="secondary" onclick="pickEquipment('Balance pour canards')">Balance pour canards</button>
+<button type="button" class="secondary" onclick="pickEquipment('Kit de secours pour canards')">Kit de secours pour canards</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cahier / registre d’élevage')">Cahier / registre d’élevage</button>
+</div></details>
+<details style="margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:10px"><summary><strong>Pigeon</strong> (matériel spécifique)</summary><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+<button type="button" class="secondary" onclick="pickEquipment('Pigeonnier / abri à pigeons')">Pigeonnier / abri à pigeons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cases de nidification pour pigeons')">Cases de nidification</button>
+<button type="button" class="secondary" onclick="pickEquipment('Nids / coupelles de ponte pour pigeons')">Nids / coupelles de ponte</button>
+<button type="button" class="secondary" onclick="pickEquipment('Mangeoire pour pigeons')">Mangeoire pour pigeons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Abreuvoir pour pigeons')">Abreuvoir pour pigeons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Bac à grit et minéraux pour pigeons')">Bac à grit et minéraux</button>
+<button type="button" class="secondary" onclick="pickEquipment('Baignoire pour pigeons')">Baignoire pour pigeons</button>
+<button type="button" class="secondary" onclick="pickEquipment('Cage de transport pour pigeons')">Cage de transport</button>
+<button type="button" class="secondary" onclick="pickEquipment('Grillage anti-prédateurs pour pigeonnier')">Grillage anti-prédateurs</button>
+</div></details>
+</div>
+ <div class="card"><h3>Inventaire du matériel</h3><div id="equipmentList"></div></div>
+</section>
+<section id="rapports" class="hidden">
+ <h2>Rapports et sauvegarde</h2>
+ <div class="card"><h3>Résumé de l'exploitation</h3><div id="reportSummary"></div></div>
+ <div class="card"><h3>Sauvegarder mes données</h3><p class="muted">Exportez régulièrement une copie de vos données pour ne pas les perdre si vous changez de téléphone.</p><div class="actions"><button onclick="backup()">Exporter la sauvegarde</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restaurer une sauvegarde</button><input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restore(event)"></div></div>
+ <div class="card"><h3>Rapport CSV</h3><p class="muted">Télécharger le journal financier pour l'ouvrir dans un tableur.</p><button class="secondary" onclick="exportCSV()">Exporter les opérations</button></div>
+ <div class="card"><h3>Réinitialisation</h3><p class="muted danger">Cette action efface les données enregistrées sur cet appareil. Faites une sauvegarde avant.</p><button class="orange" onclick="resetAll()">Effacer toutes les données</button></div>
+</section>
+
+<section id="sorties" class="hidden">
+ <h2>Mortalités, consommations et dons</h2>
+ <div class="notice">Chaque opération est datée et valorisée selon le barème enregistré. Les tarifs sont modifiables dans cette rubrique.</div>
+ <div class="card"><h3>Enregistrer une opération</h3>
+  <label>Type d'opération</label><select id="xType"><option>Mortalité</option><option>Consommation</option><option>Don</option></select>
+  <label>Espèce</label><input id="xSpecies" list="xSpeciesList" placeholder="Ex. Poulet, Pintade, Lapin"><datalist id="xSpeciesList"><option>Poulet</option><option>Pintade</option><option>Lapin</option><option>Dindon</option><option>Chèvre</option><option>Mouton</option><option>Caille</option><option>Canard</option><option>Pigeon</option></datalist>
+  <div class="row"><div><label>Âge</label><select id="xAge"><option value="petit">Petit / poussin</option><option value="jeune">Jeune</option><option value="adulte">Adulte</option></select></div><div><label>Quantité</label><input id="xQty" type="number" min="1" value="1"></div></div>
+  <div class="row"><div><label>Date</label><input id="xDate" type="date"></div><div><label>Motif / bénéficiaire</label><input id="xNote" placeholder="Facultatif"></div></div>
+  <p>Valeur unitaire estimée : <strong id="xUnit">300 FCFA</strong><br>Valeur totale : <strong id="xValue">300 FCFA</strong></p>
+  <div class="actions"><button onclick="saveExit()">Enregistrer l'opération</button></div>
+ </div>
+ <div class="card"><h3>Barème modifiable (FCFA)</h3><div id="exitPrices"></div><div class="actions"><button onclick="saveExitPrices()">Enregistrer les tarifs</button></div></div>
+ <div class="card"><h3>Historique des opérations</h3><div id="exitHistory"></div></div>
+ <div class="card"><h3>Suivi de la collecte des œufs</h3><p class="muted">Enregistre les œufs ramassés avec la date. Le bilan mensuel additionne automatiquement les quantités par espèce.</p>
+  <label>Espèce</label><select id="eggSpecies"><option>Poulet</option><option>Pintade</option><option>Canard</option><option>Dindon</option><option>Caille</option><option>Pigeon</option></select>
+  <div class="row"><div><label>Nombre d’œufs ramassés</label><input id="eggQty" type="number" min="1" step="1" value="1"></div><div><label>Date de collecte</label><input id="eggDate" type="date"></div></div>
+  <label>Observation (facultatif)</label><input id="eggNote" placeholder="Ex. œufs cassés, lot, remarque">
+  <div class="actions"><button onclick="saveEggRecord()">Enregistrer la collecte</button></div>
+  <h3>Collectes enregistrées</h3><div id="eggHistory"></div>
+ </div>
+ <div class="card"><h3>Bilan mensuel de l'élevage</h3><label>Mois à consulter</label><input id="xMonth" type="month"><div id="eggMonthlySummary"></div><div id="xMonthlySummary"></div></div>
+</section>
+
+<footer>DR K.A.M ÉLEVAGE • Version initiale 1.0 • Données stockées sur cet appareil</footer>
+</main>
+<nav>
+<button class="active" data-tab="accueil" onclick="tab('accueil',this)"><span class="ico">⌂</span>Accueil</button>
+<button data-tab="animaux" onclick="tab('animaux',this)"><span class="ico">🐓</span>Animaux</button>
+<button data-tab="sante" onclick="tab('sante',this)"><span class="ico">✚</span>Santé</button>
+<button data-tab="repro" onclick="tab('repro',this)"><span class="ico">🥚</span>Repro.</button>
+<button data-tab="aliments" onclick="tab('aliments',this)"><span class="ico">🌾</span>Aliments</button>
+<button data-tab="argent" onclick="tab('argent',this)"><span class="ico">₣</span>Argent</button>
+<button data-tab="materiel" onclick="tab('materiel',this)"><span class="ico">🛠</span>Matériel</button>
+<button data-tab="rapports" onclick="tab('rapports',this)"><span class="ico">▤</span>Rapports</button>
+ <button data-tab="sorties" onclick="tab('sorties',this)"><span class="ico">📊</span>Sorties & bilan</button>
+</nav>
+<script>
+const KEY='drkam_elevage_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"animals":[],"health":[],"repro":[],"feed":[],"money":[],"equipment":[]}');
+db.exits=db.exits||[];
+db.eggs=db.eggs||[];
+let exitPrices=Object.assign({"Poulet":[300,1500,5000],"Pintade":[300,1500,5000],"Lapin":[1000,3000,10000],"Dindon":[2000,5000,20000],"Chèvre":[2000,5000,20000],"Mouton":[2000,5000,20000],"Caille":[500,1000,3000],"Canard":[0,0,0],"Pigeon":[0,0,0]},JSON.parse(localStorage.getItem('drkam_exit_prices')||'{}'));
+
+const $=id=>document.getElementById(id), val=id=>$(id).value.trim(), num=id=>Number($(id).value||0);
+const today=()=>new Date().toISOString().slice(0,10);
+$('today').textContent=new Date().toLocaleDateString('fr-FR');
+['hDate','rDate','fDate','mDate','eDate','eggDate'].forEach(id=>$(id).value=today());
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function tab(id,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
+function showForm(id){$(id).classList.remove('hidden');$(id).scrollIntoView({behavior:'smooth',block:'start'})}function hideForm(id){$(id).classList.add('hidden')}
+function fmt(n){return Number(n||0).toLocaleString('fr-FR')}
+function ageDeaths(a){if(!a.deathsByAge){a.deathsByAge={petits:0,jeunes:0,adultes:+(a.deaths||0)}}return a.deathsByAge}
+function deathCount(a){let d=ageDeaths(a);return (+d.petits||0)+(+d.jeunes||0)+(+d.adultes||0)}
+function totalAnimal(a){return Math.max(0,(+a.male||0)+(+a.female||0)+(+a.young||0)+(+a.other||0)-deathCount(a))}
+function totalDeaths(){return db.animals.reduce((s,a)=>s+deathCount(a),0)}
+function addDeath(id,age){let a=db.animals.find(x=>x.id===id);if(!a)return;if(totalAnimal(a)<=0)return alert('Aucun animal vivant restant dans cette fiche.');let d=ageDeaths(a);d[age]=(+d[age]||0)+1;save()}
+function undoDeath(id,age){let a=db.animals.find(x=>x.id===id);if(!a)return;let d=ageDeaths(a);if((+d[age]||0)<=0)return;d[age]--;save()}
+function addItem(arr,obj){obj.id=Date.now()+Math.random();arr.unshift(obj);save()}
+function removeItem(arrName,id){if(confirm('Supprimer cet enregistrement ?')){db[arrName]=db[arrName].filter(x=>x.id!==id);save()}}
+function saveAnimal(){let species=val('aSpecies');if(!species)return alert('Indiquez une espèce.');let old=db.animals.find(x=>x.species.toLowerCase()===species.toLowerCase()&&x.lot===val('aLot'));if(old){old.male=num('aMale');old.female=num('aFemale');old.young=num('aYoung');old.other=num('aOther');old.note=val('aNote')}else db.animals.unshift({id:Date.now(),species,male:num('aMale'),female:num('aFemale'),young:num('aYoung'),other:num('aOther'),lot:val('aLot'),note:val('aNote')});hideForm('animalForm');save()}
+function saveHealth(){if(!val('hSpecies')||!val('hName'))return alert('Indiquez l’espèce et le soin / produit.');addItem(db.health,{species:val('hSpecies'),type:val('hType'),date:val('hDate'),name:val('hName'),next:val('hNext'),note:val('hNote')});hideForm('healthForm')}
+function saveRepro(){if(!val('rSpecies'))return alert('Indiquez une espèce.');addItem(db.repro,{species:val('rSpecies'),type:val('rType'),date:val('rDate'),qty:num('rQty'),rate:val('rRate'),note:val('rNote')});hideForm('reproForm')}
+function saveFeed(){if(!val('fName')||!num('fQty'))return alert('Indiquez le produit et une quantité.');addItem(db.feed,{name:val('fName'),type:val('fType'),date:val('fDate'),qty:num('fQty'),unit:val('fUnit'),price:num('fPrice'),species:val('fSpecies')});if(val('fType').startsWith('Achat')&&num('fPrice'))db.money.unshift({id:Date.now()+1,type:'Dépense',date:val('fDate'),category:'Alimentation',desc:'Achat : '+val('fName'),amount:num('fPrice'),partner:''});hideForm('feedForm')}
+function saveMoney(){if(!val('mDesc')||!num('mAmount'))return alert('Indiquez une description et un montant.');addItem(db.money,{type:val('mType'),date:val('mDate'),category:val('mCategory'),desc:val('mDesc'),amount:num('mAmount'),partner:val('mPartner')});hideForm('moneyForm')}
+function pickEquipment(name){$('eName').value=name;showForm('equipmentForm');$('eName').focus()}
+function saveEquipment(){if(!val('eName'))return alert('Indiquez le matériel.');addItem(db.equipment,{name:val('eName'),qty:num('eQty'),state:val('eState'),date:val('eDate'),note:val('eNote')});hideForm('equipmentForm')}
+function listHTML(items,fn){return items.length?items.map(fn).join(''):'<div class="empty">Aucun enregistrement pour le moment.</div>'}
+function renderAnimals(){let q=($('animalSearch').value||'').toLowerCase();$('animalList').innerHTML=listHTML(db.animals.filter(a=>a.species.toLowerCase().includes(q)),a=>{let d=ageDeaths(a);return `<div class="item"><strong>${esc(a.species)} ${a.lot?'— '+esc(a.lot):''}</strong><span class="pill">${fmt(totalAnimal(a))} vivants</span><small> Mâles : ${a.male} • Femelles : ${a.female} • Jeunes / petits recensés : ${a.young} • Autres : ${a.other}</small><div class="notice" style="margin-top:9px;margin-bottom:8px"><strong class="danger">Mortalité par âge — Total : ${fmt(deathCount(a))}</strong><div class="row"><div><strong>Petits</strong><div>${fmt(d.petits)}</div><button class="orange" onclick="addDeath(${a.id},'petits')">＋ 1 mort</button><button class="secondary" onclick="undoDeath(${a.id},'petits')">Annuler</button></div><div><strong>Jeunes</strong><div>${fmt(d.jeunes)}</div><button class="orange" onclick="addDeath(${a.id},'jeunes')">＋ 1 mort</button><button class="secondary" onclick="undoDeath(${a.id},'jeunes')">Annuler</button></div><div><strong>Adultes</strong><div>${fmt(d.adultes)}</div><button class="orange" onclick="addDeath(${a.id},'adultes')">＋ 1 mort</button><button class="secondary" onclick="undoDeath(${a.id},'adultes')">Annuler</button></div></div></div><div class="actions"><button class="secondary" onclick="editAnimal(${a.id})">Modifier</button><button class="secondary" onclick="removeItem('animals',${a.id})">Supprimer</button></div></div>`})}
+function editAnimal(id){let a=db.animals.find(x=>x.id===id);$('aSpecies').value=a.species;$('aMale').value=a.male;$('aFemale').value=a.female;$('aYoung').value=a.young;$('aOther').value=a.other;$('aLot').value=a.lot||'';$('aNote').value=a.note||'';showForm('animalForm')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let total=db.animals.reduce((s,a)=>s+totalAnimal(a),0),income=db.money.filter(x=>x.type==='Recette').reduce((s,x)=>s+x.amount,0),expense=db.money.filter(x=>x.type==='Dépense').reduce((s,x)=>s+x.amount,0);
+$('total').textContent=fmt(total);$('speciesCount').textContent=db.animals.length;$('deathsTotal').textContent=fmt(totalDeaths());$('expenses').textContent=fmt(expense);$('income').textContent=fmt(income);$('balance').textContent=fmt(income-expense)+' FCFA';$('moneyIncome').textContent=fmt(income);$('moneyExpense').textContent=fmt(expense);
+$('speciesCards').innerHTML=listHTML(db.animals,a=>`<div class="item species"><span class="emoji">${emoji(a.species)}</span><div><strong>${esc(a.species)}</strong><small>${fmt(totalAnimal(a))} vivants • ${fmt(deathCount(a))} morts cumulés</small></div></div>`);
+let alerts=db.health.filter(x=>x.next&&x.next<=today());$('alerts').innerHTML=alerts.length?alerts.map(x=>`<div class="item danger"><strong>Rappel : ${esc(x.name)}</strong><small>${esc(x.species)} • prévu le ${x.next}</small></div>`).join(''):'Aucun rappel sanitaire en retard ou prévu aujourd’hui.';
+renderAnimals();
+$('healthList').innerHTML=listHTML(db.health,x=>`<div class="item"><strong>${esc(x.type)} : ${esc(x.name)}</strong><small>${esc(x.species)} • ${x.date||''}${x.next?' • Rappel : '+x.next:''}</small><p>${esc(x.note||'')}</p><button class="secondary" onclick="removeItem('health',${x.id})">Supprimer</button></div>`);
+$('reproList').innerHTML=listHTML(db.repro,x=>`<div class="item"><strong>${esc(x.type)} — ${esc(x.species)}</strong><small>${x.date} • Quantité : ${x.qty}${x.rate?' • Taux : '+x.rate+'%':''}</small><p>${esc(x.note||'')}</p><button class="secondary" onclick="removeItem('repro',${x.id})">Supprimer</button></div>`);
+$('feedList').innerHTML=listHTML(db.feed,x=>`<div class="item"><strong>${esc(x.name)} — ${esc(x.type)}</strong><small>${x.date} • ${x.qty} ${x.unit} ${x.species?'• '+esc(x.species):''} ${x.price?'• '+fmt(x.price)+' FCFA':''}</small><button class="secondary" onclick="removeItem('feed',${x.id})">Supprimer</button></div>`);
+$('moneyList').innerHTML=listHTML(db.money,x=>`<div class="item"><strong class="${x.type==='Recette'?'good':'danger'}">${x.type} : ${fmt(x.amount)} FCFA</strong><small>${x.date} • ${esc(x.category)} • ${esc(x.desc)} ${x.partner?'• '+esc(x.partner):''}</small><button class="secondary" onclick="removeItem('money',${x.id})">Supprimer</button></div>`);
+$('equipmentList').innerHTML=listHTML(db.equipment,x=>`<div class="item"><strong>${esc(x.name)} × ${x.qty}</strong><span class="pill">${esc(x.state)}</span><small>${x.date||''} • ${esc(x.note||'')}</small><button class="secondary" onclick="removeItem('equipment',${x.id})">Supprimer</button></div>`);
+$('eggHistory').innerHTML=listHTML(db.eggs.slice(0,30),x=>`<div class="item"><strong>${esc(x.species)} : ${fmt(x.qty)} œufs</strong><small>${x.date}${x.note?' • '+esc(x.note):''}</small><button class="secondary" onclick="removeItem('eggs',${x.id})">Supprimer</button></div>`);
+renderEggMonth();
+$('reportSummary').innerHTML=`<p>Effectif vivant actuel : <strong>${fmt(total)} animaux</strong></p><p>Mortalité cumulée : <strong>${fmt(totalDeaths())} animaux</strong></p><p>Espèces / lots enregistrés : <strong>${db.animals.length}</strong></p><p>Événements de reproduction : <strong>${db.repro.length}</strong></p><p>Fiches sanitaires : <strong>${db.health.length}</strong></p><p>Recettes : <strong>${fmt(income)} FCFA</strong></p><p>Dépenses : <strong>${fmt(expense)} FCFA</strong></p><p>Solde : <strong>${fmt(income-expense)} FCFA</strong></p>`;
+ renderExitModule();
+}
+function emoji(s){s=s.toLowerCase();return s.includes('poule')?'🐓':s.includes('pintade')?'🐦':s.includes('chèvre')||s.includes('chevre')?'🐐':s.includes('brebis')||s.includes('mouton')?'🐑':s.includes('lapin')?'🐇':s.includes('dind')?'🦃':'🐾'}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sauvegarde_DR_KAM_ELEVAGE_'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['animals','health','repro','feed','money','equipment'].every(k=>Array.isArray(d[k])))throw 0;if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){db=d;db.exits=db.exits||[];db.eggs=db.eggs||[];save();alert('Sauvegarde restaurée.')}}catch(_){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f);e.target.value=''}
+function exportCSV(){let rows=[['Date','Nature','Catégorie','Description','Montant FCFA','Partenaire'],...db.money.map(x=>[x.date,x.type,x.category,x.desc,x.amount,x.partner||''])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='journal_financier_DR_KAM.csv';a.click();URL.revokeObjectURL(a.href)}
+function resetAll(){if(confirm('Confirmer l’effacement définitif de toutes les données de cette application sur ce téléphone ?')){db={animals:[],health:[],repro:[],feed:[],money:[],equipment:[],exits:[],eggs:[]};save()}}
+
+function normSpecies(v){let z=String(v||'').toLowerCase().trim();if(z.includes('pintade'))return 'Pintade';if(z.includes('lapin'))return 'Lapin';if(z.includes('dind'))return 'Dindon';if(z.includes('chèvre')||z.includes('chevre'))return 'Chèvre';if(z.includes('mouton')||z.includes('brebis'))return 'Mouton';if(z.includes('caille'))return 'Caille';if(z.includes('pigeon'))return 'Pigeon';if(z.includes('canard'))return 'Canard';if(z.includes('poule')||z.includes('poulet'))return 'Poulet';return Object.keys(exitPrices).find(k=>k.toLowerCase()===z)||'Poulet'}
+function exitUnit(){let sp=normSpecies(val('xSpecies')),ix={petit:0,jeune:1,adulte:2}[val('xAge')];return (exitPrices[sp]||exitPrices.Poulet)[ix]}
+function exitPreview(){if(!$('xUnit'))return;let n=num('xQty');$('xUnit').textContent=fmt(exitUnit())+' FCFA';$('xValue').textContent=fmt(exitUnit()*n)+' FCFA'}
+function saveExit(){let sp=val('xSpecies'),q=num('xQty');if(!sp||!q||q<1||!val('xDate'))return alert('Indiquez l’espèce, une quantité valide et la date.');let age=val('xAge'),type=val('xType'),unit=exitUnit();db.exits.unshift({id:Date.now()+Math.random(),type,species:normSpecies(sp),age,qty:q,date:val('xDate'),note:val('xNote'),unit,value:unit*q});$('xNote').value='';save();alert('Opération enregistrée.')}
+function saveExitPrices(){document.querySelectorAll('[data-xsp]').forEach(inp=>{exitPrices[inp.dataset.xsp][+inp.dataset.xage]=Number(inp.value||0)});localStorage.setItem('drkam_exit_prices',JSON.stringify(exitPrices));exitPreview();renderExitModule();alert('Barème enregistré.')}
+function renderExitModule(){if(!$('exitPrices'))return;
+ $('exitPrices').innerHTML='<div class="row"><div><strong>Espèce</strong></div><div><strong>Petit / poussin</strong></div><div><strong>Jeune</strong></div><div><strong>Adulte</strong></div></div>'+Object.entries(exitPrices).map(([sp,a])=>`<div class="row" style="align-items:center;margin:7px 0"><div>${esc(sp)}</div>${a.map((v,i)=>`<div><input type="number" min="0" data-xsp="${esc(sp)}" data-xage="${i}" value="${v}"></div>`).join('')}</div>`).join('');
+ $('exitHistory').innerHTML=db.exits.length?db.exits.map(x=>`<div class="item"><strong>${esc(x.type)} : ${fmt(x.qty)} ${esc(x.species)}</strong><small>${x.date} • ${({petit:'Petit / poussin',jeune:'Jeune',adulte:'Adulte'})[x.age]||x.age} • ${fmt(x.value)} FCFA ${x.note?'• '+esc(x.note):''}</small><button class="secondary" onclick="removeExit('${x.id}')">Supprimer</button></div>`).join(''):'<div class="empty">Aucune opération enregistrée.</div>';
+ renderExitMonth();
+}
+function removeExit(id){if(confirm('Supprimer cette opération ?')){db.exits=db.exits.filter(x=>String(x.id)!==String(id));save()}}
+function saveEggRecord(){let sp=val('eggSpecies'),q=num('eggQty'),date=val('eggDate');if(!sp||!Number.isInteger(q)||q<1||!date)return alert('Indiquez l’espèce, un nombre entier d’œufs et la date.');db.eggs.unshift({id:Date.now()+Math.random(),species:sp,qty:q,date,note:val('eggNote')});$('eggQty').value=1;$('eggNote').value='';save();alert('Collecte d’œufs enregistrée.');}
+function renderEggMonth(){if(!$('eggMonthlySummary')||!$('xMonth'))return;let m=$('xMonth').value||today().slice(0,7),rows=db.eggs.filter(x=>String(x.date).slice(0,7)===m),species=['Poulet','Pintade','Canard','Dindon','Caille','Pigeon'];let total=rows.reduce((n,x)=>n+(+x.qty||0),0);$('eggMonthlySummary').innerHTML=`<div class="notice"><strong>Total des œufs ramassés du mois : ${fmt(total)} œufs</strong></div><h3>Détail par espèce</h3>${species.map(sp=>{let q=rows.filter(x=>String(x.species).toLowerCase()===sp.toLowerCase()).reduce((n,x)=>n+(+x.qty||0),0);return `<div class="item"><strong>${sp}</strong><span class="pill">${fmt(q)} œufs</span></div>`}).join('')}`;}
+function renderExitMonth(){if(!$('xMonth'))return;let m=$('xMonth').value||today().slice(0,7),a=db.exits.filter(x=>String(x.date).slice(0,7)===m),types=['Mortalité','Consommation','Don'];let sum=t=>a.filter(x=>x.type===t).reduce((n,x)=>n+x.qty,0),value=t=>a.filter(x=>x.type===t).reduce((n,x)=>n+x.value,0);let totalQ=a.reduce((n,x)=>n+x.qty,0),totalV=a.reduce((n,x)=>n+x.value,0);$('xMonthlySummary').innerHTML=`<div class="grid"><div class="card"><div class="muted">Mortalités</div><div class="stat">${fmt(sum(types[0]))}</div><small>${fmt(value(types[0]))} FCFA estimés</small></div><div class="card"><div class="muted">Consommations</div><div class="stat">${fmt(sum(types[1]))}</div><small>${fmt(value(types[1]))} FCFA estimés</small></div><div class="card"><div class="muted">Dons</div><div class="stat">${fmt(sum(types[2]))}</div><small>${fmt(value(types[2]))} FCFA estimés</small></div><div class="card"><div class="muted">Total sorties</div><div class="stat">${fmt(totalQ)}</div><small>${fmt(totalV)} FCFA estimés</small></div></div><h3>Détail par espèce</h3>${Object.keys(exitPrices).map(sp=>{let z=a.filter(x=>normSpecies(x.species)===sp);return `<div class="item"><strong>${sp}</strong><small>Mortalités : ${z.filter(x=>x.type==='Mortalité').reduce((n,x)=>n+x.qty,0)} • Consommations : ${z.filter(x=>x.type==='Consommation').reduce((n,x)=>n+x.qty,0)} • Dons : ${z.filter(x=>x.type==='Don').reduce((n,x)=>n+x.qty,0)} • Valeur : ${fmt(z.reduce((n,x)=>n+x.value,0))} FCFA</small></div>`}).join('')}`}
+$('xDate').value=today();$('xMonth').value=today().slice(0,7);['xSpecies','xAge','xQty'].forEach(id=>$(id).addEventListener('input',exitPreview));$('xMonth').addEventListener('change',()=>{renderEggMonth();renderExitMonth()});
+
+render();
+</script>
+</body></html>
